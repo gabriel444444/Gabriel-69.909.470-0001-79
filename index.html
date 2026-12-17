@@ -45,14 +45,14 @@
 </main>
 <script>
 (() => {
- const SUPABASE_URL="COLE_AQUI_SUA_SUPABASE_URL";
- const SUPABASE_ANON_KEY="COLE_AQUI_SUA_SUPABASE_ANON_KEY";
+ const SUPABASE_URL="https://trmozzjyawnvgbsctxck.supabase.co";
+ const SUPABASE_ANON_KEY="sb_publishable_2RdXAkhaOp9fpOdEEmzSVg_4w8vRo1K";
  const configured=SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("COLE_");
  const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
  const cats={in:['Salário','Vendas','Serviços','Outras entradas'],out:['Moradia','Mercado','Transporte','Contas','Saúde','Lazer','Fornecedores','Outras saídas'],fut:['Planejado','Compra','Conta','Viagem','Outros']};
  let db=null,user=null,entries=[],opening=0,filter='all';
- $('configWarn').textContent=configured?'Entre com sua conta ou crie uma nova.':'Configuração necessária: adicione a URL e a chave pública (anon) do seu projeto Supabase no arquivo app.js antes de publicar.';
+ $('configWarn').textContent=configured?'Entre com sua conta ou crie uma nova.':'Configuração necessária: adicione a URL e a chave pública (anon) do seu projeto Supabase no arquivo index.html antes de publicar.';
  if(configured) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  function showAuth(){ $('auth').classList.remove('hidden');$('app').classList.add('hidden'); }
  function showApp(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=user.email; }
