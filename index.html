@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Controle Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#EAF0EE;--surface:#fff;--ink:#14302B;--muted:#5B7470;--line:#CFDCD8;--in:#1F5FBF;--out:#C25E0A;--pos:#1F7A5C;--neg:#C0302B;--gold:#E3A21A;color-scheme:light}
+[data-theme=dark]{--bg:#0F1F1C;--surface:#172B27;--ink:#E6F0ED;--muted:#94ADA7;--line:#2A4540;--in:#6FA8FF;--out:#FFA04D;--pos:#4FC49B;--neg:#FF7A70;--gold:#F0B93E;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}main{max-width:850px;margin:auto;padding:22px 18px 50px}h1,h2,.big,b{font-family:"Bricolage Grotesque",sans-serif}h1{font-size:1.5rem;margin:0}h2{font-size:1.12rem;margin:28px 0 12px}.muted,label,.note{color:var(--muted)}label{display:block;font-size:.88rem;margin:0 0 4px}input,select,button{font:inherit;color:inherit}input,select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:var(--ink);color:var(--bg);font-weight:600}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}.danger{color:white;background:var(--neg)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}.hero{margin:28px 0 8px}.big{font-size:clamp(2.7rem,11vw,4.3rem);font-weight:800;line-height:1.1;color:var(--pos)}.big.neg{color:var(--neg)}.nums{display:grid;grid-template-columns:repeat(5,1fr);margin:22px 0;border-block:1px solid var(--line)}.nums>div{padding:13px 9px}.nums>div+div{border-left:1px solid var(--line)}.nums span{display:block;color:var(--muted);font-size:.83rem}.nums b{font-size:1.04rem}.in{color:var(--in)}.out{color:var(--out)}.pos{color:var(--pos)}.neg{color:var(--neg)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;align-items:end}.wide{grid-column:1/-1}.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:17px;margin:15px 0}.auth{max-width:430px;margin:7vh auto}.auth h1{margin-bottom:5px}.auth form{display:grid;gap:12px;margin-top:18px}.hidden{display:none!important}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:6px 12px;font-weight:500}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}ul{list-style:none;padding:0;margin:0}li{display:grid;grid-template-columns:1fr auto;gap:5px 10px;padding:12px 0 12px 12px;border-bottom:1px solid var(--line);border-left:4px solid var(--in)}li.o{border-left-color:var(--out)}li.f{border-left-color:var(--gold);border-left-style:dashed}li small{display:block;color:var(--muted)}li b{text-align:right}li .acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}.tag{color:var(--gold);font-weight:600}.tag.late{color:var(--neg)}table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;color:var(--muted);font-weight:500}.error{color:var(--neg);white-space:pre-wrap}.success{color:var(--pos)}@media(max-width:640px){.nums{grid-template-columns:1fr 1fr}.nums>div:nth-child(3){border-left:0}.nums>div:nth-child(n+3){border-top:1px solid var(--line)}.nums>div:nth-child(5){grid-column:1/-1;border-left:0}}
+</style></head>
+<body>
+<main>
+<section id="auth" class="card auth">
+ <div class="top"><div><h1>Controle financeiro</h1><div class="muted">Seu caixa, organizado e privado.</div></div><button class="ghost" id="themeBtn">Tema</button></div>
+ <div id="configWarn" class="note"></div>
+ <form id="authForm">
+  <div><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+  <div><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" minlength="6" required></div>
+  <button id="loginBtn" type="submit">Entrar</button>
+  <button id="signupBtn" type="button" class="ghost">Criar minha conta</button>
+  <p id="authMsg" class="note"></p>
+ </form>
+</section>
+<section id="app" class="hidden">
+ <header class="top"><div><h1>Controle financeiro</h1><small class="muted" id="userLabel"></small></div><div class="actions"><input id="month" type="month" style="width:auto"><button class="ghost" id="themeApp">Tema</button><button class="ghost" id="logout">Sair</button></div></header>
+ <section class="hero"><p class="muted">Saldo em caixa hoje</p><div id="bal" class="big">R$ 0,00</div><p id="proj" class="muted"></p></section>
+ <div class="nums"><div><span>Entradas no mês</span><b class="in" id="nIn">R$ 0,00</b></div><div><span>Saídas no mês</span><b class="out" id="nOut">R$ 0,00</b></div><div><span>A receber</span><b class="in" id="nRec">R$ 0,00</b></div><div><span>A pagar</span><b class="out" id="nPay">R$ 0,00</b></div><div><span>Futuros</span><b id="nFut">R$ 0,00</b></div></div>
+ <div class="card"><label for="opening">Saldo inicial do caixa (R$)</label><div class="actions"><input id="opening" type="number" step=".01" style="max-width:220px"><button id="saveOpening">Salvar saldo inicial</button></div></div>
+ <h2>Novo lançamento</h2><form id="entryForm" class="card grid">
+  <div><label>Tipo</label><select id="type"><option value="in">Entrada</option><option value="out">Saída</option><option value="fut">Lançamento futuro</option></select></div>
+  <div><label>Categoria</label><select id="cat"></select></div>
+  <div class="wide"><label>Descrição</label><input id="desc" maxlength="80" required placeholder="Ex.: aluguel, venda, salário"></div>
+  <div><label>Valor unitário (R$)</label><input id="amount" type="number" min=".01" step=".01" required></div>
+  <div><label>Data</label><input id="date" type="date" required></div>
+  <div><label>Quantidade</label><input id="qty" type="number" min=".01" step="any" value="1"></div>
+  <div class="wide note" id="calc"></div><button class="wide" type="submit">Adicionar lançamento</button><p id="entryMsg" class="wide note"></p>
+ </form>
+ <h2>Extrato do mês</h2><div class="tabs" id="filters"><button data-f="all" aria-pressed="true">Todos</button><button data-f="in" aria-pressed="false">Entradas</button><button data-f="out" aria-pressed="false">Saídas</button><button data-f="pend" aria-pressed="false">Previstos</button></div><ul id="list"></ul>
+ <h2>Lançamentos futuros</h2><p class="note">Ficam separados do saldo e dos totais realizados. Total: <b id="futureTotal">R$ 0,00</b></p><ul id="futureList"></ul>
+ <h2>Totais</h2><p class="note">Somam lançamentos realizados e previstos.</p><div class="card"><table><thead><tr><th></th><th>Neste mês</th><th>Geral</th></tr></thead><tbody><tr><th>Entradas</th><td id="tMi" class="in"></td><td id="tGi" class="in"></td></tr><tr><th>Saídas</th><td id="tMo" class="out"></td><td id="tGo" class="out"></td></tr><tr><th>Resultado</th><td id="tMr"></td><td id="tGr"></td></tr></tbody></table></div>
+ <p class="note">Seus dados são privados e vinculados à sua conta.</p>
+</section>
+</main>
+<script>
+(() => {
+ const SUPABASE_URL="COLE_AQUI_SUA_SUPABASE_URL";
+ const SUPABASE_ANON_KEY="COLE_AQUI_SUA_SUPABASE_ANON_KEY";
+ const configured=SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("COLE_");
+ const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ const cats={in:['Salário','Vendas','Serviços','Outras entradas'],out:['Moradia','Mercado','Transporte','Contas','Saúde','Lazer','Fornecedores','Outras saídas'],fut:['Planejado','Compra','Conta','Viagem','Outros']};
+ let db=null,user=null,entries=[],opening=0,filter='all';
+ $('configWarn').textContent=configured?'Entre com sua conta ou crie uma nova.':'Configuração necessária: adicione a URL e a chave pública (anon) do seu projeto Supabase no arquivo app.js antes de publicar.';
+ if(configured) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ function showAuth(){ $('auth').classList.remove('hidden');$('app').classList.add('hidden'); }
+ function showApp(){ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userLabel').textContent=user.email; }
+ async function authState(){if(!db)return;const {data:{session}}=await db.auth.getSession();user=session?.user||null;if(user){showApp();await load()}else showAuth()}
+ $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!db)return; $('authMsg').textContent='Entrando…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){$('authMsg').textContent=error.message;return}user=data.user;showApp();await load()});
+ $('signupBtn').onclick=async()=>{if(!db)return;const {data,error}=await db.auth.signUp({email:$('email').value,password:$('password').value});$('authMsg').textContent=error?error.message:(data.session?'Conta criada!':'Conta criada. Confira seu e-mail para confirmar o cadastro.');if(data.session){user=data.user;showApp();await load()}};
+ $('logout').onclick=async()=>{await db.auth.signOut();user=null;showAuth()};
+ async function load(){const {data:p,error:pe}=await db.from('profiles').select('opening_balance').eq('id',user.id).maybeSingle();if(pe){alert('Erro ao carregar perfil: '+pe.message);return}opening=Number(p?.opening_balance||0);$('opening').value=opening;const {data,error}=await db.from('entries').select('*').order('entry_date',{ascending:false});if(error){alert('Erro ao carregar lançamentos: '+error.message);return}entries=data||[];$('month').value=today().slice(0,7);$('date').value=today();render()}
+ async function saveEntry(row){const {data,error}=await db.from('entries').insert({...row,user_id:user.id}).select().single();if(error)throw error;entries.unshift(data)}
+ async function patchEntry(id,changes){const {data,error}=await db.from('entries').update(changes).eq('id',id).select().single();if(error)throw error;entries=entries.map(x=>x.id===id?data:x)}
+ async function removeEntry(id){const {error}=await db.from('entries').delete().eq('id',id);if(error)throw error;entries=entries.filter(x=>x.id!==id)}
+ $('saveOpening').onclick=async()=>{const val=Number($('opening').value)||0;const {error}=await db.from('profiles').upsert({id:user.id,opening_balance:val});if(error)alert(error.message);else{opening=val;render()}};
+ function total(e){return Number(e.amount)*Number(e.quantity||1)}function sum(a){return a.reduce((s,e)=>s+total(e),0)}
+ function render(){const m=$('month').value,monthEntries=entries.filter(e=>e.entry_date.startsWith(m)&&e.type!=='fut'),done=entries.filter(e=>e.done&&e.type!=='fut'),pending=entries.filter(e=>!e.done&&e.type!=='fut'&&e.entry_date<=m+'-31');const bal=opening+sum(done.filter(e=>e.type==='in'))-sum(done.filter(e=>e.type==='out'));const projected=bal+sum(pending.filter(e=>e.type==='in'))-sum(pending.filter(e=>e.type==='out'));$('bal').textContent=money(bal);$('bal').className='big'+(bal<0?' neg':'');$('proj').textContent='Previsto até o fim do mês: '+money(projected);
+ const s=(t,d)=>sum(monthEntries.filter(e=>e.type===t&&e.done===d));$('nIn').textContent=money(s('in',true));$('nOut').textContent=money(s('out',true));$('nRec').textContent=money(s('in',false));$('nPay').textContent=money(s('out',false));
+ const fut=entries.filter(e=>e.type==='fut');$('nFut').textContent=money(sum(fut));$('futureTotal').textContent=money(sum(fut));
+ const put=(id,v)=>$(id).textContent=money(v);put('tMi',sum(monthEntries.filter(e=>e.type==='in')));put('tMo',sum(monthEntries.filter(e=>e.type==='out')));put('tMr',sum(monthEntries.filter(e=>e.type==='in'))-sum(monthEntries.filter(e=>e.type==='out')));put('tGi',sum(entries.filter(e=>e.type==='in')));put('tGo',sum(entries.filter(e=>e.type==='out')));put('tGr',sum(entries.filter(e=>e.type==='in'))-sum(entries.filter(e=>e.type==='out')));
+ const makeList=(target,arr,isFuture)=>{const ul=$(target);ul.replaceChildren();if(!arr.length){const li=document.createElement('li');li.style.display='block';li.textContent='Nenhum lançamento.';ul.append(li);return}arr.forEach(e=>{const li=document.createElement('li');li.className=e.type==='out'?'o':isFuture?'f':'';const left=document.createElement('div'),desc=document.createElement('strong'),sm=document.createElement('small');desc.textContent=e.description;sm.textContent=`${e.category} · ${e.entry_date.split('-').reverse().join('/')} · ${e.quantity>1?e.quantity+' × '+money(e.amount):''} ${e.done?'· Realizado':'· Pendente'}`;left.append(desc,sm);const value=document.createElement('b');value.className=e.type==='in'?'in':'out';value.textContent=(e.type==='in'?'+ ':'− ')+money(total(e));const acts=document.createElement('div');acts.className='acts';if(!e.done&&!isFuture){const ok=document.createElement('button');ok.className='ghost';ok.textContent=e.type==='in'?'Marcar recebido':'Marcar pago';ok.onclick=async()=>{try{await patchEntry(e.id,{done:true});render()}catch(err){alert(err.message)}};acts.append(ok)}if(isFuture){[['in','Virar entrada'],['out','Virar saída']].forEach(([type,label])=>{const b=document.createElement('button');b.className='ghost';b.textContent=label;b.onclick=async()=>{try{await patchEntry(e.id,{type,done:e.entry_date<=today()});render()}catch(err){alert(err.message)}};acts.append(b)})}const del=document.createElement('button');del.className='ghost';del.textContent='Remover';del.onclick=async()=>{if(confirm('Remover este lançamento?'))try{await removeEntry(e.id);render()}catch(err){alert(err.message)}};acts.append(del);li.append(left,value,acts);ul.append(li)})};
+ const shown=monthEntries.filter(e=>filter==='all'||(filter==='pend'?!e.done:e.type===filter));makeList('list',shown,false);makeList('futureList',fut,true)}
+ $('type').onchange=()=>{$('cat').replaceChildren(...cats[$('type').value].map(c=>new Option(c,c)))};$('type').onchange();
+ $('amount').oninput=$('qty').oninput=()=>{const a=Number($('amount').value),q=Number($('qty').value)||1;$('calc').textContent=a>0?`Total: ${q} × ${money(a)} = ${money(a*q)}`:''};
+ $('entryForm').onsubmit=async e=>{e.preventDefault();if(!user)return;const row={type:$('type').value,category:$('cat').value,description:$('desc').value.trim(),amount:Number($('amount').value),quantity:Number($('qty').value)||1,entry_date:$('date').value,done:$('type').value==='fut'?false:$('date').value<=today()};try{await saveEntry(row);$('month').value=row.entry_date.slice(0,7);$('desc').value='';$('amount').value='';$('qty').value=1;$('calc').textContent='';render()}catch(err){$('entryMsg').textContent=err.message}};
+ $('filters').onclick=e=>{const f=e.target.dataset.f;if(!f)return;filter=f;[...$('filters').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));render()};$('month').onchange=render;
+ function theme(){document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'}$('themeBtn').onclick=$('themeApp').onclick=theme;
+ if(configured){db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;if(user){showApp();load()}else showAuth()});authState()}
+})();
+</script></body></html>
